@@ -10,7 +10,7 @@ class ApiServiceController extends Controller
 {
     public function tripSlide()
     {
-        return ['data' => Trip::latest()->limit(5)->withCount('destinations')->get()];
+        return Trip::latest()->limit(5)->withCount('destinations')->get();
     }
 
     public function destinationList(Request $request)
@@ -34,12 +34,12 @@ class ApiServiceController extends Controller
 
     public function destination(int $id)
     {
-        return ['data' => Destination::with('images')->find($id)];
+        return Destination::with('images')->find($id);
     }
 
     public function trip(int $id)
     {
-        return ['data' => Trip::withCount('destinations')->find($id)];
+        return Trip::withCount('destinations')->find($id);
     }
 
     public function search(Request $request)
@@ -51,6 +51,6 @@ class ApiServiceController extends Controller
 
     public function recomendDestination()
     {
-        return ['data' => Destination::latest()->limit(10)->get()];
+        return Destination::latest()->limit(10)->get();
     }
 }
