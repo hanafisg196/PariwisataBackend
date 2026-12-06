@@ -8,114 +8,49 @@ use Illuminate\Http\Request;
 
 class ApiServiceController extends Controller
 {
-
     public function tripSlide()
     {
-        $trips = Trip::inRandomOrder()->limit(5)->withCount('destinations')->get();
-        return response()->json([
-            'data' => $trips
-        ]);
+        return ['data' => Trip::latest()->limit(5)->withCount('destinations')->get()];
     }
 
     public function destinationList(Request $request)
     {
-
-        $page = intval($request->query->get('page', 1));
-        $perPage = intval($request->query->get('perPage', 5));
-        $destinations = Destination::latest()
-            ->paginate($perPage, ['*'], 'page', $page);
-        return response()->json([
-            'data' => $destinations->items(),
-            [
-                'total' => $destinations->total(),
-                'perPage' => $destinations->perPage(),
-                'currentPage' => $destinations->currentPage(),
-                'lastPage' => $destinations->lastPage()
-            ]
-        ]);
+        return Destination::latest()->simplePaginate($request->integer('perPage', 5));
     }
 
     public function tripDetail(Request $request, int $id)
     {
-        $page = intval($request->query->get('page', 1));
-        $perPage = intval($request->query->get('perPage', 5));
-
-        $destinations = Destination::where('trip_id', $id)
-        ->latest()->paginate($perPage, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => $destinations->items(),
-            [
-                'total' => $destinations->total(),
-                'perPage' => $destinations->perPage(),
-                'currentPage' => $destinations->currentPage(),
-                'lastPage' => $destinations->lastPage(),
-
-            ]
-        ]);
+        return Destination::where('trip_id', $id)
+            ->latest()
+            ->simplePaginate($request->integer('perPage', 5));
     }
-
 
     public function trips(Request $request)
     {
-
-        $page = intval($request->query->get('page', 1));
-        $perPage = intval($request->query->get('perPage', 5));
-
-        $trips = Trip::latest()->withCount('destinations')
-            ->paginate($perPage, ['*'], 'page', $page);
-        return response()->json([
-            'data' => $trips->items(),
-            [
-                'total' => $trips->total(),
-                'perPage' => $trips->perPage(),
-                'currentPage' => $trips->currentPage(),
-                'lastPage' => $trips->lastPage()
-            ]
-        ]);
+        return Trip::latest()
+            ->withCount('destinations')
+            ->simplePaginate($request->integer('perPage', 5));
     }
 
     public function destination(int $id)
     {
-        $destination = Destination::where('id', $id)->with('images')->first();
-        return response()->json([
-            'data' => $destination
-        ]);
+        return ['data' => Destination::with('images')->find($id)];
     }
 
     public function trip(int $id)
     {
-        $trip = Trip::where('id', $id)->withCount('destinations')->first();
-
-        return response()->json(['data' => $trip]);
+        return ['data' => Trip::withCount('destinations')->find($id)];
     }
 
     public function search(Request $request)
     {
-
-        $page = intval($request->query->get('page', 1));
-        $perPage = intval($request->query->get('perPage', 5));
-
-        $destinations = Destination::when($request->has('search'), function ($query) use ($request) {
-            $query->where('title', 'LIKE', '%' . $request->search . '%');
-        })->latest()->paginate($perPage, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => $destinations->items(),
-            [
-                'total' => $destinations->total(),
-                'perPage' => $destinations->perPage(),
-                'currentPage' => $destinations->currentPage(),
-                'lastPage' => $destinations->lastPage()
-            ]
-        ]);
+        return Destination::when($request->search, fn ($q, $s) => $q->where('title', 'LIKE', "%{$s}%"))
+            ->latest()
+            ->simplePaginate($request->integer('perPage', 5));
     }
 
     public function recomendDestination()
     {
-        $destinations = Destination::inRandomOrder()->limit(10)->get();
-        return response()->json([
-            'data' => $destinations
-        ]);
+        return ['data' => Destination::latest()->limit(10)->get()];
     }
 }
