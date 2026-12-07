@@ -18,11 +18,9 @@ class ApiServiceController extends Controller
         return Destination::latest()->simplePaginate($request->integer('perPage', 5));
     }
 
-    public function tripDetail(Request $request, int $id)
+    public function tripDetail( int $id)
     {
-        return Destination::where('trip_id', $id)
-            ->latest()
-            ->simplePaginate($request->integer('perPage', 5));
+        return Destination::where('trip_id', $id)->latest()->simplePaginate(5);
     }
 
     public function trips(Request $request)
