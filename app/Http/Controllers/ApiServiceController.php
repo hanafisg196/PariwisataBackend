@@ -53,16 +53,18 @@ class ApiServiceController extends Controller
     {
         return Destination::latest()->limit(10)->get();
     }
-   public function destinationfiltered(Request $request)
+    public function destinationfiltered(Request $request, ?int $trip_id = null)
     {
-        $tripId = $request->integer('trip_id');
+        $tripId = ($trip_id ?? $request->integer('trip_id')) ?: null;
 
         return Destination::query()
             ->when($tripId, fn ($q) => $q->where('trip_id', $tripId))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $s = $request->string('search');
                 $q->where(fn ($w) => $w
-                    ->where('title', 'like', "%{$s}%"));
+                    ->where('title', 'like', "%{$s}%")
+                    ->orWhere('location', 'like', "%{$s}%")
+                    ->orWhere('daerah', 'like', "%{$s}%"));
             })
             ->latest()
             ->simplePaginate($request->integer('perPage', 5));
