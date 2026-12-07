@@ -26,10 +26,11 @@ class ApiServiceController extends Controller
     public function trips(Request $request)
     {
         return Trip::latest()
+            ->when($request->filled('search'), fn ($q) =>
+                $q->where('name', 'like', '%' . $request->string('search') . '%'))
             ->withCount('destinations')
             ->simplePaginate($request->integer('perPage', 5));
     }
-
     public function destination(int $id)
     {
         return Destination::with('images')->find($id);
@@ -52,11 +53,17 @@ class ApiServiceController extends Controller
     {
         return Destination::latest()->limit(10)->get();
     }
-
     public function destinationfiltered(Request $request, ?int $trip_id = null)
     {
         return Destination::query()
             ->when($trip_id, fn ($q) => $q->where('trip_id', $trip_id))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $s = $request->string('search');
+                $q->where(fn ($w) => $w
+                    ->where('title', 'like', "%{$s}%")
+                    ->orWhere('location', 'like', "%{$s}%")
+                    ->orWhere('daerah', 'like', "%{$s}%"));
+            })
             ->latest()
             ->simplePaginate($request->integer('perPage', 5));
     }
