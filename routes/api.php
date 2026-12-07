@@ -27,3 +27,4 @@ Route::get('/trip/{id}', [ApiServiceController::class, 'trip'] );
 Route::get('/tripdetail/{id}', [ApiServiceController::class, 'tripDetail'] );
 Route::get('/search', [ApiServiceController::class, 'search'] );
 Route::get('/recommended', [ApiServiceController::class, 'recomendDestination'] );
+Route::get('/destinations/{trip_id?}', [ApiServiceController::class, 'destinationfiltered']);

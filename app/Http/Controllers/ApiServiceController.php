@@ -41,6 +41,7 @@ class ApiServiceController extends Controller
     {
         return Trip::withCount('destinations')->find($id);
     }
+    
 
     public function search(Request $request)
     {
@@ -52,5 +53,13 @@ class ApiServiceController extends Controller
     public function recomendDestination()
     {
         return Destination::latest()->limit(10)->get();
+    }
+
+    public function destinationfiltered(Request $request, ?int $trip_id = null)
+    {
+        return Destination::query()
+            ->when($trip_id, fn ($q) => $q->where('trip_id', $trip_id))
+            ->latest()
+            ->simplePaginate($request->integer('perPage', 5));
     }
 }
